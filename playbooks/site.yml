@@ -7,3 +7,4 @@
     - postgres_install
     - postgres_config
     - postgres_provision
+    - postgres_healthcheck
