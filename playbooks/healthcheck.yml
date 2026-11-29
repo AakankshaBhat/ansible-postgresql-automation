@@ -1,0 +1,6 @@
+---
+- name: Check PostgreSQL status
+  hosts: postgres_servers
+  become: true
+  roles:
+    - postgres_healthcheck

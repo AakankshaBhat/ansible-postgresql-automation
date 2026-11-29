@@ -1,0 +1,87 @@
+---
+- name: Check PostgreSQL cluster status
+  ansible.builtin.command: pg_lsclusters
+  register: postgres_cluster_status
+  changed_when: false
+
+- name: Display PostgreSQL cluster status
+  ansible.builtin.debug:
+    var: postgres_cluster_status.stdout
+
+- name: Verify PostgreSQL cluster is online
+  ansible.builtin.assert:
+    that:
+      - "'online' in postgres_cluster_status.stdout"
+    fail_msg: "PostgreSQL cluster is NOT running!"
+    success_msg: "PostgreSQL cluster is running successfully."
+
+- name: Check PostgreSQL is accepting connections
+  ansible.builtin.command:
+    cmd: pg_isready -h 127.0.0.1 -p 5432
+  register: postgres_readiness
+  changed_when: false
+
+- name: Verify  PostgreSQL is accepting connections
+  ansible.builtin.assert:
+    that:
+      - postgres_readiness.rc == 0
+    fail_msg: "PostgreSQL is NOT accepting connection!"
+    success_msg: "PostgreSQL is accepting connections."
+
+- name: Execute connectivity check
+  community.postgresql.postgresql_query:
+    login_db: postgres
+    query: "SELECT 1 AS health_check;"
+    login_unix_socket: /var/run/postgresql
+  become_user: postgres
+  register: postgres_sql_check
+  changed_when: false
+
+- name: Display connectivity result
+  ansible.builtin.debug:
+    var: postgres_sql_check.query_result
+
+- name: Verify query execution
+  ansible.builtin.assert:
+    that:
+      - postgres_sql_check.query_result[0].health_check == 1
+    fail_msg: "PostgreSQL connectivity check failed!"
+    success_msg: "PostgreSQL connectivity check passed."
+
+- name: Retrieve PostgreSQL configuration values
+  community.postgresql.postgresql_query:
+    login_db: postgres
+    query: |
+      SELECT name, setting, unit
+      FROM pg_settings
+      WHERE name IN ('max_connections', 'shared_buffers');
+    login_unix_socket: /var/run/postgresql
+  become_user: postgres
+  register: postgres_config_check
+  changed_when: false
+
+- name: Display PostgreSQL configuration values
+  ansible.builtin.debug:
+    var: postgres_config_check.query_result
+
+- name: Verify max_connections configuration
+  ansible.builtin.assert:
+    that:
+      - >
+        postgres_config_check.query_result
+        | selectattr('name', 'equalto', 'max_connections')
+        | map(attribute='setting')
+        | first | int == 150
+    fail_msg: "max_connections is NOT  configured to 150!"
+    success_msg: "max_connections is correctly configured to 150."
+
+- name: Verify shared_buffers configuration
+  ansible.builtin.assert:
+    that:
+      - >
+        postgres_config_check.query_result
+        | selectattr('name', 'equalto', 'shared_buffers')
+        | map(attribute='setting')
+        | first | int == 16384
+    fail_msg: "shared_buffers is NOT  configured to 128MB!"
+    success_msg: "shared_buffers is correctly configured to 128MB."
