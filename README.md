@@ -107,13 +107,21 @@ failed=0
 
 ## What I Learned
 
-- Structuring Ansible projects using roles and playbooks.
-- Managing configuration through inventory variables.
-- Using handlers to restart PostgreSQL after configuration changes.
-- Securing credentials with Ansible Vault.
-- Automating database and user provisioning.
-- Writing basic PostgreSQL health checks.
-- Using Git branches and pull requests to manage changes.
+- Managing inventory with Ansible
+- Writing YAML-based configuration
+- Building playbooks and reusable roles
+- Using group variables
+- Protecting credentials with Ansible Vault
+- Variable-driven PostgreSQL provisioning
+- Privilege escalation
+- Managing PostgreSQL configuration
+- Provisioning PostgreSQL databases and roles
+- Using Ansible handlers
+- Automating PostgreSQL health checks
+- Validating results with SQL
+- Writing idempotent automation
+- Working with Git branches and pull requests
+
 
 ## Future Improvements
 
